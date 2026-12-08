@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-// The static homepage and on-demand pages share one deployment configuration.
+// The homepage and the rest of the application share one runtime configuration.
 // These are the only two settings intended for the browser.
 export function GET() {
   const { NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: key } = process.env;

@@ -29,6 +29,7 @@ from reportlab.platypus import BaseDocTemplate, Frame, LongTable, PageBreak, Pag
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "output/pdf/MILESTONE_1_HANDBOOK_2026-11-20.pdf"
 GUIDE = ROOT / "docs/milestone-2/HANDOVER.md"
+ACCEPTANCE = ROOT / "docs/milestone-2/DECEMBER_ACCEPTANCE.md"
 OUTPUT = ROOT / "output/pdf/AERIS_PROJECT_HANDBOOK.pdf"
 TMP = ROOT / "tmp/milestone-2-handbook"
 W, H = A4
@@ -120,7 +121,7 @@ def captured_homepage():
         contact.paste(d,(0,0))
         contact.paste(p,(d.width+25,0))
     stream=io.BytesIO()
-    contact.save(stream,"JPEG",quality=90)
+    contact.save(stream,"JPEG",quality=88,optimize=True)
     stream.seek(0)
     return PlacedImage(stream,TEXT_W,TEXT_W*contact.height/contact.width)
 
@@ -157,20 +158,23 @@ def write_new_pages(archive_pages, path):
     display = style("display", bold, 40, 44, spaceAfter=8)
     eyebrow = style("overline", bold, 10, 13, spaceAfter=5)
     number = style("step", bold, 11, 16)
+    subheading = style("subheading", bold, 13, 17, spaceAfter=4, keepWithNext=True)
 
     blocks = GUIDE.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n## ")[1:]
+    audit_title, _, audit_body = ACCEPTANCE.read_text(encoding="utf-8").partition("\n")
+    blocks.append(audit_title.removeprefix("# ") + "\n" + audit_body)
     sections = [block.partition("\n")[0] for block in blocks]
     story = [
         Paragraph("FRONTEND AND FINAL INTEGRATION", eyebrow),
         Paragraph("The AERIS<br/>window seat", display),
-        Paragraph("Milestone 2  /  November 2026", body),
+        Paragraph("Milestone 2  /  8 December 2026 edition", body),
     ]
     # Crop the approved editorial asset rather than stretching the skyline.
     photo = ROOT / "frontend/public/art/CDG-landscape.jpg"
     with Image.open(photo) as img:
         cover = ImageOps.fit(img.convert("RGB"), (1300, 430), centering=(0.54,0.5))
         jpeg = io.BytesIO()
-        cover.save(jpeg, "JPEG", quality=90)
+        cover.save(jpeg, "JPEG", quality=88, optimize=True)
     jpeg.seek(0)
     story.extend([
         PlacedImage(jpeg, TEXT_W, TEXT_W*430/1300), Spacer(1,7),
@@ -195,6 +199,9 @@ def write_new_pages(archive_pages, path):
             line = lines[pos].strip()
             pos += 1
             if not line:
+                continue
+            if line.startswith("## "):
+                story.append(Paragraph(html.escape(line[3:]), subheading))
                 continue
             if line.startswith("|"):
                 table_lines = [line]

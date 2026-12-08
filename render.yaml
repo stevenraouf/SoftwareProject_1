@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: aeris-travel-demo
+    runtime: node
+    branch: feature/milestone-2-frontend
+    plan: starter
+    numInstances: 1
+    buildCommand: >-
+      npm --prefix backend ci --include=dev &&
+      npm --prefix backend run build &&
+      npm --prefix frontend ci --include=dev &&
+      npm --prefix frontend run build
+    preDeployCommand: cd backend && node dist/seed.js
+    startCommand: node frontend/scripts/serve-hosted.mjs
+    healthCheckPath: /_ready
+    disk:
+      name: aeris-uploads
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.5
+      - key: NODE_ENV
+        value: production
+      - key: MONGOMS_DISABLE_POSTINSTALL
+        value: "1"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: STORAGE_PATH
+        value: /var/data/uploads
+      - key: ENABLE_JOBS
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+        sync: false

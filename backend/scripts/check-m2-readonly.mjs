@@ -46,7 +46,7 @@ await check("httpsFrontend", async () => {
   return (
     r.status === 200 &&
     r.data.includes("Where will your") &&
-    r.data.includes(api)
+    r.data.includes("/aeris-config.js")
   );
 });
 await check("atlasConnected", async () => {
@@ -79,9 +79,15 @@ await check(
 const publicKey = envAt(
   resolve(root, "frontend/.env.local"),
 ).NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
-result.sandboxPublishableKeyConfigured = Boolean(
-  publicKey?.startsWith("pk_test_"),
-);
+await check("browserApiAndSandboxKey", async () => {
+  const response = await get(site + "/aeris-config.js");
+  const payload = /^window\.aerisConfig = (.+);$/.exec(response.data);
+  if (response.status !== 200 || !payload) return false;
+  const config = JSON.parse(payload[1]);
+  return config.apiBase === api && publicKey?.startsWith("pk_test_") &&
+    config.stripePublic === publicKey;
+});
+result.sandboxPublishableKeyConfigured = result.checks.browserApiAndSandboxKey;
 await check("stripeSandboxAuthentication", async () => {
   if (!settings.STRIPE_SECRET_KEY?.startsWith("sk_test_")) return false;
   const stripe = new Stripe(settings.STRIPE_SECRET_KEY, {
@@ -115,7 +121,7 @@ await check("historicalSandboxRefunds", async () => {
   return true;
 });
 writeFileSync(
-  resolve(root, "docs/milestone-2/evidence/live-checks.json"),
+  resolve(root, process.argv[2] ?? "docs/milestone-2/evidence/live-checks.json"),
   JSON.stringify(result, null, 2) + "\n",
 );
 console.log(JSON.stringify(result.checks));

@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-08",
+  "performedBy": "Codex",
+  "node": "22.23.5",
+  "mongoReplicaSet": "8.2.6",
+  "mongoose": "9.12.2",
+  "setup": "Fresh installs from both lockfiles in a separate D: directory, generated local TLS, no project .env copied.",
+  "lockfileSha256": {
+    "backend": "7c4423cf9af9343961d8441bffb5ef7c2cd5933ae86c5b12fe993e8fa14c51f5",
+    "frontend": "d2c40fd33dcbb7b6582a3008b50a9333139d5cb519a6e8779a0c1b1b03da0b2b"
+  },
+  "backend": {
+    "typecheck": "passed",
+    "eslint": "passed",
+    "build": "passed",
+    "jestPassed": 64,
+    "jestFailed": 0,
+    "jestSkipped": 0,
+    "successfulOperations": 151,
+    "documentedOperations": 151,
+    "productionAuditFindings": 0
+  },
+  "frontend": {
+    "typecheck": "passed",
+    "build": "passed",
+    "productionAuditFindings": 0,
+    "playwright": {
+      "startTime": "2026-12-08T18:28:01.327Z",
+      "duration": 82040.675,
+      "expected": 23,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "focusedBonusTestsPassed": 9,
+  "smtpDeliveredToLocalInbox": {
+    "verification": true,
+    "reset": true,
+    "notification": true,
+    "delivered": 3
+  },
+  "fxReadOnly": {
+    "http": 200,
+    "base": "USD",
+    "currencies": 7,
+    "providerDate": "2026-12-07T23:59:00.000Z"
+  },
+  "liveServices": "live-checks-2026-12-08.json",
+  "cloud": {
+    "published": false,
+    "blueprintSchemaValidated": true,
+    "localProxyRehearsalPassed": [
+      "homepage",
+      "browser API configuration",
+      "database",
+      "Swagger",
+      "airport seed",
+      "staff access control",
+      "secure session cookie",
+      "current account",
+      "readiness 200 while connected",
+      "readiness 503 after database shutdown"
+    ]
+  },
+  "humanReview": "Pending final student review",
+  "github": "Owner requested latest changes stay on D:."
+}

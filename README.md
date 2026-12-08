@@ -7,7 +7,7 @@ The repository contains the Next.js frontend in `frontend/` and the NestJS API i
 - [Combined project handbook (PDF)](output/pdf/AERIS_PROJECT_HANDBOOK.pdf) opens at the Milestone 2 chapter. Its PDF bookmarks include the 105 archived backend pages.
 - [Frontend handover and verification](docs/milestone-2/HANDOVER.md) describes the application architecture, each role, setup, service dependencies and review evidence.
 - [Prototype implementation and browser checks](docs/milestone-2/prototype-review/implementation.md) includes desktop, tablet and phone comparisons and the Cairo booking walkthrough.
-- [Original backend handbook](output/pdf/MILESTONE_1_HANDBOOK_2026-11-20.pdf) covers the November 20 release.
+- The [original backend handbook on GitHub](https://github.com/stevenraouf/SoftwareProject_1/blob/271c88b79fd66cc1645997ffc45b6d61e7385373/output/pdf/MILESTONE_1_HANDBOOK_2026-11-20.pdf) covers the November 20 release. The same 105 pages are included in the combined handbook for offline use.
 
 **Milestone 2 acceptance, 25 November 2026.** The [acceptance report](docs/milestone-2/ACCEPTANCE.md) maps the required deliverables to the current code, test results and outstanding student review. The integrated browser checkout completed a USD 180.00 Stripe test payment, received its signed webhook and confirmed a USD 162.00 refund after cancellation.
 
@@ -42,7 +42,9 @@ After installing dependencies, generating local certificates and building both p
 
 For isolated browser verification, build both applications, generate the certificates, install Microsoft Edge, then run `npm.cmd run test:browser` from `frontend`. The tests start a dedicated HTTPS frontend (3300), a dedicated API (3445), and a temporary MongoDB replica set. The first run requires access to download MongoDB 8.2.6 or a compatible cached binary.
 
-To regenerate the combined PDF on Windows or Linux, install ReportLab, pypdf 6 or later, PyMuPDF and Pillow in a Python environment, then run `python scripts/export_project_handbook.py` from the repository root. The original backend PDF and the Markdown handover are its inputs. Rendered verification pages go under `tmp/milestone-2-handbook/`.
+To regenerate the combined PDF on Windows or Linux, install ReportLab, pypdf 6 or later, PyMuPDF and Pillow in a Python environment, then run `python scripts/export_project_handbook.py` from the repository root. The exporter reads the original backend PDF, the Markdown handover and the December acceptance record. Rendered verification pages go under `tmp/milestone-2-handbook/`.
+
+**Submission ZIP.** From the Git checkout, run `python scripts/package_milestone_2.py` to create `output/submission/AERIS_MILESTONE_2.zip`. Extract it before following the fresh setup steps above. It includes both applications, all runtime artwork, the dependency lockfiles, course objectives, prompt log and combined handbook. The repository also contains the separate historical handbook, detailed November audit and full-size prototype comparison screenshots. Use the repository to regenerate the handbook or inspect the Git history.
 
 ## Milestone 1 · backend release notes
 

@@ -289,9 +289,20 @@ export function FlightSearch() {
       parameters.arrivalAirport &&
       parameters.departureDate
     );
+  const [revision, setRevision] = useState(0);
+  const submittedQuery = useRef<string | null>(null);
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
   const result = useLoad<Search>(
     ready ? "/flights/search?" + queryString : null,
+    revision,
   );
+  useEffect(() => {
+    if (submittedQuery.current !== queryString || !resultsHeading.current)
+      return;
+    submittedQuery.current = null;
+    resultsHeading.current.focus({ preventScroll: true });
+    resultsHeading.current.scrollIntoView({ block: "start" });
+  }, [queryString, revision]);
   const [selection, select] = useState<{
     key: string;
     out?: Fare;
@@ -306,6 +317,8 @@ export function FlightSearch() {
     ("outbound" in result.data ? result.data.outbound : result.data);
   const backPage =
     result.data && "outbound" in result.data ? result.data.return : undefined;
+  const leg = parameters.returnDate && chosen.out ? "back" : "out";
+  const currentPage = leg === "back" ? backPage : legPage;
   const hero = airports.find((a) => a.iata_code === parameters.arrivalAirport);
   const requestedPanel = query.get("resultsView");
   const panel =
@@ -345,15 +358,9 @@ export function FlightSearch() {
   const sortLabel =
     flightOrders.find((option) => option.value === parameters.sort)?.label ||
     "Lowest price";
-  function options(title: string, items: Page<Fare>, leg: "out" | "back") {
+  function options(items: Page<Fare>) {
     return (
-      <section className="stack">
-        <h2>{title}</h2>
-        {items.items.length === 0 && (
-          <p className="panel">
-            No flights found. Try another date, airport or cabin.
-          </p>
-        )}
+      <>
         {items.items.map((f) => (
           <article className="panel fare-row" key={f.flightId + f.cabin}>
             <div>
@@ -410,7 +417,7 @@ export function FlightSearch() {
             </div>
           </article>
         ))}
-      </section>
+      </>
     );
   }
   const next =
@@ -489,7 +496,12 @@ export function FlightSearch() {
               "Maximum fare must be at least the minimum fare.",
             );
           select({ key: "" });
-          router.push("/flights?" + qs(values));
+          const nextQuery = qs(
+            Object.fromEntries(searchKeys.map((key) => [key, values[key]])),
+          );
+          submittedQuery.current = nextQuery;
+          if (nextQuery === queryString) setRevision((value) => value + 1);
+          else router.push("/flights?" + nextQuery, { scroll: false });
         })}
       >
         <div className="actions">
@@ -614,33 +626,47 @@ export function FlightSearch() {
           </button>
         </nav>
       )}
-      {ready && <Status state={result} />}{" "}
-      {legPage &&
-        (!backPage || !chosen.out) &&
-        options("Outbound flights", legPage, "out")}
-      {backPage && chosen.out && (
-        <>
-          <div className="actions">
-            <strong>
-              Outbound · {chosen.out.flightNumber} ·{" "}
-              {chosen.out.departureAirport} → {chosen.out.arrivalAirport}
-            </strong>
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => {
-                select({ key: selectionKey });
-                if (page !== 1)
-                  router.push("/flights?" + qs({ ...parameters, page: 1 }), {
-                    scroll: false,
-                  });
-              }}
+      {ready && (
+        <section className="stack" aria-labelledby="flight-results-heading">
+          <h2 id="flight-results-heading" ref={resultsHeading} tabIndex={-1}>
+            {leg === "back" ? "Return flights" : "Outbound flights"}
+          </h2>
+          <ErrorLine text={result.error} />
+          {!result.error && (
+            <p
+              role="status"
+              className={currentPage?.items.length === 0 ? "panel" : "muted"}
             >
-              Change outbound flight
-            </button>
-          </div>
-          {options("Return flights", backPage, "back")}
-        </>
+              {!currentPage
+                ? "Searching flights…"
+                : currentPage.items.length === 0
+                  ? "No flights found. Try another date, airport or cabin."
+                  : `${currentPage.total} ${currentPage.total === 1 ? "fare" : "fares"} found.`}
+            </p>
+          )}
+          {backPage && chosen.out && (
+            <div className="actions">
+              <strong>
+                Outbound · {chosen.out.flightNumber} ·{" "}
+                {chosen.out.departureAirport} → {chosen.out.arrivalAirport}
+              </strong>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => {
+                  select({ key: selectionKey });
+                  if (page !== 1)
+                    router.push("/flights?" + qs({ ...parameters, page: 1 }), {
+                      scroll: false,
+                    });
+                }}
+              >
+                Change outbound flight
+              </button>
+            </div>
+          )}
+          {currentPage && options(currentPage)}
+        </section>
       )}
       {legPage && (
         <Pager

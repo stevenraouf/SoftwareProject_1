@@ -877,6 +877,24 @@ Validation: See docs/milestone-2/prototype-review/implementation.md and verifica
 Review: Student review remains pending.
 ================================================
 
+Date: 2026-12-03
+Tool: OpenAI Codex
+Related Requirement: Milestone 2 local demonstration and setup documentation
+Prompt (summary): Explain why the website link refuses connections after reopening VS Code and whether this affects evaluation.
+How the output was used: Diagnosed the stopped local services, adjusted the launcher readiness checks, and added the evaluation PC startup steps to the handover.
+Validation: Codex ran START_AERIS.cmd with both application ports initially free. After the ready message, HTTPS checks returned 200 for the homepage, its API configuration, Swagger and API health. The health response confirmed a database connection.
+Review: Pending student review.
+================================================
+
+Date: 2026-12-08
+Tool: OpenAI Codex
+Related Requirement: Milestone 2 final integration, all workbook bonuses, optional cloud deployment
+Prompt (summary): Check submission readiness for both milestones and finish any missing bonuses. Prepare a public demo, then keep the latest changes on D: for now.
+How the output was used: Checked the original requirements and existing evidence, exercised the integrated app, corrected the runtime configuration probe and rendering description, patched Mongoose, prepared the Render service, and refreshed the release materials.
+Validation: See docs/milestone-2/DECEMBER_ACCEPTANCE.md for the observed results and outstanding release steps.
+Review: Codex verification; the final student review and decisions about publication remain with the sole student.
+================================================
+
 FUTURE ENTRY FORMAT (template, not a completed event)
 Date: YYYY-MM-DD
 Student: Your actual student identity

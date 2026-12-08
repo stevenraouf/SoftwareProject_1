@@ -81,6 +81,15 @@ function probe(path, server = origin, checkFrontendConfig = false) {
     req.on("error", () => done(null));
   });
 }
+async function waitUntilReady(check, failureMessage) {
+  const deadline = Date.now() + 120_000;
+  while (!stopping && Date.now() < deadline) {
+    if (await check()) return;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  stop(1);
+  throw Error(failureMessage);
+}
 process.on("SIGINT", () => stop(0));
 process.on("SIGTERM", () => stop(0));
 if (process.argv.includes("--stripe")) {
@@ -96,6 +105,7 @@ if (process.argv.includes("--stripe")) {
       "Another API version is using this port. Set AERIS_API_PORT in the project's .env.local or stop the older instance.",
     );
   if (!running) {
+    console.log("Starting the API and connecting to its database...");
     run("dist/main.js", "backend", {
       ...backendEnv,
       PORT: String(apiPort),
@@ -112,30 +122,26 @@ if (process.argv.includes("--stripe")) {
       TLS_KEY_PATH: key,
       TLS_CERT_PATH: cert,
     });
-    let ready = false;
-    for (let attempt = 0; attempt < 45 && !stopping; attempt++) {
-      const health = await probe("/api/health");
-      if (health?.database) {
-        ready = true;
-        break;
-      }
-      await new Promise((r) => setTimeout(r, 1000));
-    }
-    if (!ready) {
-      stop(1);
-      throw Error(
-        "The backend did not connect to its database. Check the backend terminal output.",
-      );
-    }
   }
+  await waitUntilReady(
+    async () => (await probe("/api/health"))?.database === true,
+    "The API did not report a healthy database connection. Check the backend output above.",
+  );
   if (!stopping) {
-    if (!(await probe("/aeris-config.js", webOrigin, true)))
+    const frontendReady = () => probe("/aeris-config.js", webOrigin, true);
+    if (!(await frontendReady())) {
+      console.log("Starting the website...");
       run("scripts/serve.mjs", "frontend", {
         FRONTEND_PORT: String(webPort),
         AERIS_API_BASE_URL: origin + "/api",
         FRONTEND_TLS_CERT: cert,
         FRONTEND_TLS_KEY: key,
       });
-    console.log("AERIS " + webOrigin + " | Swagger " + origin + "/api/docs");
+      await waitUntilReady(
+        frontendReady,
+        "The website did not serve its API configuration. Check the frontend output above.",
+      );
+    }
+    console.log("AERIS ready: " + webOrigin + " | Swagger " + origin + "/api/docs");
   }
 }

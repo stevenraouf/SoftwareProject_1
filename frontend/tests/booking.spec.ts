@@ -289,6 +289,47 @@ test("guest round-trip fare review preserves the return leg and offers a sign-in
   await expect(page.getByLabel("Full name on document")).toBeVisible();
 });
 
+test("Search flights reveals results on mobile and refreshes identical searches", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.goto("/flights");
+  await expect(page.locator("#aeris-airports option[value=DXB]")).toHaveCount(1);
+  await page.getByLabel("From airport").fill("CAI");
+  await page.getByLabel("To airport").fill("DXB");
+  const date = page.getByLabel("Departure date");
+  const search = page.getByRole("button", { name: "Search flights" });
+
+  async function submitSearch(day: string) {
+    const [response] = await Promise.all([
+      page.waitForResponse((res) => {
+        const url = new URL(res.url());
+        return (
+          res.request().method() === "GET" &&
+          url.pathname === "/api/flights/search" &&
+          url.searchParams.get("departureDate") === day
+        );
+      }),
+      search.click(),
+    ]);
+    expect(response.ok()).toBeTruthy();
+  }
+
+  const emptyDay = cairoDate(13);
+  await date.fill(emptyDay);
+  await submitSearch(emptyDay);
+  await expect(page.getByText(/^No flights found/)).toBeInViewport();
+
+  const departureDay = cairoDate(14);
+  await date.fill(departureDay);
+  await submitSearch(departureDay);
+  const fare = page.getByText(/DEMO100.*Economy/);
+  await expect(fare).toBeInViewport();
+
+  await submitSearch(departureDay);
+  await expect(fare).toBeInViewport();
+});
+
 test("flight price filters give an actionable empty result", async ({
   page,
 }) => {

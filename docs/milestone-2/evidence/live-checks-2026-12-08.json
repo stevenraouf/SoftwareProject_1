@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-08T18:13:20.041Z",
+  "environment": "Running D application; read-only checks",
+  "checks": {
+    "httpsFrontend": true,
+    "atlasConnected": true,
+    "airportReference": true,
+    "publicJournal": true,
+    "staffDirectoryProtected": true,
+    "browserApiAndSandboxKey": true,
+    "stripeSandboxAuthentication": true,
+    "historicalSandboxRefunds": true
+  },
+  "browserPayment": "No new browser card transaction attempted",
+  "sandboxPublishableKeyConfigured": true
+}

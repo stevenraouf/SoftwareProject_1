@@ -15,7 +15,9 @@ The frontend covers five human roles. Guests browse, travelers plan and reserve,
 
 ## Run the application
 
-Use Node.js 22 and npm. Run the backend and frontend in separate terminals. Keep the same localhost hostname for Swagger, the web app, cookies and certificate trust.
+**Quick start on Steven's evaluation PC.** In File Explorer, open `D:\Steven_Software_project_M2` and double-click `START_AERIS.cmd`. Keep its window open. When it prints **AERIS ready**, open the [website](https://localhost:3000/) or [Swagger](https://localhost:3444/api/docs). If the browser says `ERR_CONNECTION_REFUSED` after a restart, run the launcher again and refresh the page. The [API health check](https://localhost:3444/api/health) shows `"database": true` when the API is connected.
+
+**Setting up another computer.** Use Node.js 22 and npm. For the manual setup below, run the backend and frontend in separate terminals. Keep the same localhost hostname for Swagger, the web app, cookies and certificate trust.
 
 1. From the repository root, copy `.env.example` to `backend/.env` if setting up a new installation. Set the Atlas connection, application administrator credentials, signing secret and Stripe test configuration privately. Use `CORS_ORIGINS=https://localhost:3443,https://localhost:3000` for the documented local setup.
 2. In `backend`, run `npm.cmd ci`, `npm.cmd run certs`, then `npm.cmd run seed`. Use the documented demo seed only in a demonstration database. Start the API with `npm.cmd run start:local`. Verify `https://localhost:3443/api/health` in the same browser and accept or trust the local certificate.
@@ -25,7 +27,17 @@ Use Node.js 22 and npm. Run the backend and frontend in separate terminals. Keep
 
 On Steven's PC, open `D:\Steven_Software_project_M2` and run `START_AERIS.cmd`. This active checkout contains the Milestone 1 API and Milestone 2 website. Its ignored root `.env.local` sets `AERIS_BACKEND_ENV=backend/.env`, a path relative to the project root, and `AERIS_API_PORT=3444`. The website opens on port 3000. The launcher can reuse a healthy API and prints both URLs. Use the active checkout for launches and demos. The original checkout and Git history are preserved at `D:\Steven_Software_project_M1_Archive` for reference. A fresh checkout requires private settings and TLS files and defaults to API port 3443.
 
-The homepage is generated at build time. The browser loads its public API address and Stripe publishable key from `/aeris-config.js` at startup so the same build works on the development and test ports. Public stories, author profiles and itineraries use the anonymous API on each request. The initial HTML contains readable content and item-specific metadata. Public Journal and Planner searches also render their results on the server. Pagination links preserve the filters and work with JavaScript disabled. Per-request reads let changes to publication or privacy take effect on the next visit. Client components handle editing, likes and booking actions after the session loads. Flight and hotel searches request current fares and availability from the API as travelers change search criteria. The local frontend trusts the API certificate in `../.certs/localhost.pem`. Set `AERIS_API_CA_PATH` if the loopback API uses another certificate.
+## Rendering the website
+
+Next.js renders the homepage for each request. Its server component reads the URL search parameters so a traveler returning to a flight search can recover their choices. The aircraft-window photos and fonts are static assets. The interactive homepage loads the public API address and Stripe publishable key from `/aeris-config.js`, which lets the same frontend build use different development and test ports.
+
+Public stories, author profiles and itineraries use the anonymous API on each request. Their initial HTML contains readable content and item-specific metadata. Public Journal and Planner searches also render results on the server. Pagination links preserve the filters and work with JavaScript disabled. Per-request reads let changes to publication or privacy take effect on the next visit. Client components handle editing, likes and booking actions after the session loads. Flight and hotel searches request current fares and availability from the API as travelers change search criteria. The local frontend trusts the API certificate in `../.certs/localhost.pem`. Set `AERIS_API_CA_PATH` if the loopback API uses another certificate.
+
+| Where to look | What to verify |
+| --- | --- |
+| `frontend/src/app/page.tsx` | The server reads the query and passes it to the interactive homepage. The Next.js build marks this route as dynamic. |
+| `frontend/src/app/[...route]/page.tsx` and `frontend/src/lib/public-discovery.ts` | Public page metadata and initial HTML reflect the anonymous API response. A new request checks publication and privacy again. |
+| `frontend/src/lib/api.ts` and `frontend/src/features/booking` | The browser submits authenticated booking actions. The API verifies the session, permissions, inventory and payment state. |
 
 ## How a screen reaches the database
 
@@ -107,7 +119,7 @@ The Git history and actual human review are separate course deliverables. Before
 
 ## Verification results
 
-The table records the 25 November verification. The [acceptance report](ACCEPTANCE.md) links each course deliverable to its implementation or evidence. The browser suites drive the production frontend and a real HTTP API with disposable records.
+For the submission audit, read the [8 December acceptance record](DECEMBER_ACCEPTANCE.md). It identifies the version and checks exercised, external services, and remaining review steps. The table below records the earlier 25 November verification. Its [acceptance report](ACCEPTANCE.md) links each course deliverable to its implementation or evidence. The browser suites drive the production frontend and a real HTTP API with disposable records.
 
 | Check | Measured result |
 | --- | --- |
@@ -119,7 +131,7 @@ The table records the 25 November verification. The [acceptance report](ACCEPTAN
 
 To reproduce the browser run, install dependencies and build both projects, generate the local certificates and use Microsoft Edge. Run `npm.cmd run test:browser` from `frontend`. The harness starts web port 3300 and API port 3445, seeds disposable accounts and uses an isolated replica set. The seat and PDF scenario starts with a fixture-confirmed booking. External Stripe and SMTP services are disabled in that browser harness.
 
-The [dated acceptance evidence](evidence/acceptance-2026-11-25.json) records the current run. The 24 November baseline remains in [backend-tests.json](evidence/backend-tests.json), [api-route-coverage.json](evidence/api-route-coverage.json), [browser-tests.json](evidence/browser-tests.json) and [live-checks.json](evidence/live-checks.json). This handbook retains the 20 November backend release on pages 1–105.
+The [25 November acceptance evidence](evidence/acceptance-2026-11-25.json) records that run. The 24 November baseline remains in [backend-tests.json](evidence/backend-tests.json), [api-route-coverage.json](evidence/api-route-coverage.json), [browser-tests.json](evidence/browser-tests.json) and [live-checks.json](evidence/live-checks.json). This handbook retains the 20 November backend release on pages 1–105.
 
 ## Connected services and final review
 
@@ -135,4 +147,4 @@ The D: website and API were checked against their configured environment on 24 N
 
 The workbook contains 104 mandatory requirements and 11 bonuses. Component mapping, browser scenarios and successful API operations provide different levels of evidence. The student can record remaining manual acceptance scenarios by workbook ID with the role, inputs, observed result, date and build used.
 
-For the active integrated checkout, open `https://localhost:3000` for the website and `https://localhost:3444/api/docs` for Swagger. The review branch is `feature/milestone-2-frontend`. The course workflow places student review before integration into `develop` and release to `main`.
+For a local evaluation, follow [Run the application](#run-the-application) before opening the website. On 8 December, GitHub still served a Milestone 1 branch by default. The [published Milestone 2 branch](https://github.com/stevenraouf/SoftwareProject_1/tree/feature/milestone-2-frontend) was at `271c88b`. Both CI jobs passed for that revision. The student chose to keep the December changes on D: for review. Those changes require a new reviewed release. The course workflow calls for a feature pull request into `develop`, followed by release to `main`. The solo student must review the changes and confirm the submitted GitHub link opens the same version as the ZIP.
