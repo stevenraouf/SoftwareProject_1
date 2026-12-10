@@ -167,7 +167,7 @@ def write_new_pages(archive_pages, path):
     story = [
         Paragraph("FRONTEND AND FINAL INTEGRATION", eyebrow),
         Paragraph("The AERIS<br/>window seat", display),
-        Paragraph("Milestone 2  /  8 December 2026 edition", body),
+        Paragraph("Milestone 2  /  10 December 2026 edition", body),
     ]
     # Crop the approved editorial asset rather than stretching the skyline.
     photo = ROOT / "frontend/public/art/CDG-landscape.jpg"

@@ -895,6 +895,15 @@ Validation: See docs/milestone-2/DECEMBER_ACCEPTANCE.md for the observed results
 Review: Codex verification; the final student review and decisions about publication remain with the sole student.
 ================================================
 
+Date: 2026-12-10
+Tool: OpenAI Codex
+Related requirement: Milestone 2 integration review and submission
+Prompt (summary): Explain the release branches, guide the solo review in small steps, then release the version approved by the student.
+Use: Codex guided the itinerary and guest journal walkthroughs and prepared the release through develop and main. The application reviewed was cd517c1. Pull request #2 records the integration.
+Student review: Steven created a private itinerary in AERIS and located its matching title, start date and visibility in Atlas. Signed out, he opened a published journal story and saw the prompt to sign in to like, comment or report. He approved release on 10 December 2026.
+Verification: Automated testing is documented separately in docs/milestone-2/DECEMBER_ACCEPTANCE.md and GitHub Actions. The optional public Render demo was not deployed.
+================================================
+
 FUTURE ENTRY FORMAT (template, not a completed event)
 Date: YYYY-MM-DD
 Student: Your actual student identity

@@ -9,7 +9,7 @@ The repository contains the Next.js frontend in `frontend/` and the NestJS API i
 - [Prototype implementation and browser checks](docs/milestone-2/prototype-review/implementation.md) includes desktop, tablet and phone comparisons and the Cairo booking walkthrough.
 - The [original backend handbook on GitHub](https://github.com/stevenraouf/SoftwareProject_1/blob/271c88b79fd66cc1645997ffc45b6d61e7385373/output/pdf/MILESTONE_1_HANDBOOK_2026-11-20.pdf) covers the November 20 release. The same 105 pages are included in the combined handbook for offline use.
 
-**Milestone 2 acceptance, 25 November 2026.** The [acceptance report](docs/milestone-2/ACCEPTANCE.md) maps the required deliverables to the current code, test results and outstanding student review. The integrated browser checkout completed a USD 180.00 Stripe test payment, received its signed webhook and confirmed a USD 162.00 refund after cancellation.
+**Milestone 2 submission.** The student approved the integrated application for release on 10 December 2026. Use the [submission branch](https://github.com/stevenraouf/SoftwareProject_1/tree/main) and the ZIP built from the same release. The [December test report](docs/milestone-2/DECEMBER_ACCEPTANCE.md) records the automated checks. The [November acceptance report](docs/milestone-2/ACCEPTANCE.md) includes a browser checkout with a USD 180.00 Stripe test payment and a USD 162.00 refund.
 
 ### Start the integrated site on Windows
 
@@ -199,8 +199,8 @@ With the application running, `npm.cmd run check:live` checks 11 public GET requ
 
 ## Repository workflow
 
-The integrated Milestone 2 version is on the [frontend review branch](https://github.com/stevenraouf/SoftwareProject_1/tree/feature/milestone-2-frontend). The November 19 CI evidence refers to the earlier Milestone 1 revision. [Milestone 1 CI record](docs/milestone-1/evidence/github-ci.json)
+The [frontend review branch](https://github.com/stevenraouf/SoftwareProject_1/tree/feature/milestone-2-frontend) contains the Milestone 2 implementation. Its release path runs through `develop` to [`main`](https://github.com/stevenraouf/SoftwareProject_1/tree/main). See the [handover](docs/milestone-2/HANDOVER.md#connected-services-and-final-review) for the student's walkthrough and the scope of the local demonstration.
 
 Start new features from `develop`, reference the affected requirement IDs, maintain the AI prompt log and run the relevant tests. The student reviews AI-assisted changes before merging into `develop` and approving release to `main`.
 
-The earlier backend baseline is on `develop`; the 19 November audit changes remain on the review branch. `main` retains the initial specification baseline. On 20 November the owner approved inclusion of the supplied written explanations and documentation/package finalization and reported personally checking Swagger. The [approval and test record](docs/milestone-1/STUDENT_APPROVAL_AND_TEST_RECORD.md) distinguishes that approval from detailed personal test execution and historical engineering results. The package manifest identifies the exact source snapshot. Commits created during this session identify Codex as their author; they do not pretend to be historical student contributions.
+The [Milestone 1 approval record](docs/milestone-1/STUDENT_APPROVAL_AND_TEST_RECORD.md) covers the student's earlier Swagger walkthrough. The [Milestone 1 CI record](docs/milestone-1/evidence/github-ci.json) covers the 19 November backend revision. Git preserves the original author of each commit.
