@@ -16,7 +16,13 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { ApiCookieAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import {
+  ApiCookieAuth,
+  ApiOperation,
+  ApiTags,
+  ApiQuery,
+  ApiProduces,
+} from "@nestjs/swagger";
 import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import {
@@ -26,7 +32,7 @@ import {
 } from "node:crypto";
 import { promisify } from "node:util";
 import { Db, oid } from "../database.js";
-import { Actor, hash, token, definedFields } from "../common.js";
+import { Actor, hash, token, definedFields, fieldError } from "../common.js";
 import {
   ChangePasswordDto,
   ConfirmDto,
@@ -54,6 +60,19 @@ export async function passwordMatches(password: string, encoded: string) {
 export const Public = () => SetMetadata("public", true);
 export const Roles = (...roles: string[]) => SetMetadata("roles", roles);
 export const actorOf = (req: Request) => (req as any).actor as Actor;
+export function accountEmailLink(
+  action: "verify-email" | "reset-password",
+  token: string,
+  webOrigin = process.env.WEB_APP_ORIGIN,
+  apiOrigin = process.env.APP_ORIGIN || "https://localhost:3443",
+) {
+  const path = webOrigin
+    ? action === "verify-email" ? "/verify-email" : "/reset"
+    : "/api/auth/" + action;
+  const link = new URL(path, webOrigin || apiOrigin);
+  link.searchParams.set("token", token);
+  return link.toString();
+}
 export function safeUser(user: any) {
   return {
     id: String(user._id),
@@ -96,7 +115,7 @@ export class AuthService {
       await this.ops.enqueue(`verify:${user.id}`, "email", {
         to: user.email,
         subject: "Verify your email",
-        text: `${process.env.APP_ORIGIN}/api/auth/verify-email?token=${raw}`,
+        text: accountEmailLink("verify-email", raw),
       });
     }
     return safeUser(user);
@@ -233,7 +252,7 @@ export class AuthService {
   async changePassword(actor: Actor, dto: ChangePasswordDto, res: Response) {
     const user = await this.db.get("User", actor.id);
     if (!(await passwordMatches(dto.currentPassword, user.passwordHash)))
-      throw new BadRequestException("Current password is incorrect");
+      throw fieldError("currentPassword", "Current password is incorrect");
     user.passwordHash = await passwordHash(dto.newPassword);
     user.forcePasswordChange = false;
     await user.save();
@@ -264,7 +283,7 @@ export class AuthService {
     return { message: "Logged out" };
   }
   async profile(actor: Actor, dto: ProfileDto) {
-    if (dto.preferredCurrency) await this.ops.currency(dto.preferredCurrency);
+    if (dto.preferredCurrency) await this.ops.currency(dto.preferredCurrency, "preferredCurrency");
     const user = await this.db.get("User", actor.id);
     Object.assign(user, definedFields(dto));
     await user.save();
@@ -322,12 +341,33 @@ export class AuthService {
       await this.ops.enqueue(`reset:${hash(raw)}`, "email", {
         to: user.email,
         subject: "Reset your password",
-        text: `Use this single-use token in POST /api/auth/reset-password within 30 minutes: ${raw}`,
+        text: `Reset your password using this single-use link within 30 minutes: ${accountEmailLink("reset-password", raw)}`,
       });
     }
     return {
       message: "If the account is eligible, a reset email will be sent.",
     };
+  }
+  async resetForm(raw: string, res: Response) {
+    if (process.env.ENABLE_EMAIL_BONUS !== "true")
+      throw new BadRequestException("Email bonus is disabled");
+    if (
+      !/^[a-f0-9]{64}$/.test(raw || "") ||
+      !(await this.db
+        .model("User")
+        .exists({
+          resetHash: hash(raw),
+          resetExpires: { $gt: new Date() },
+          status: "Active",
+        }))
+    )
+      throw new BadRequestException("Reset link is invalid or expired");
+    res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+    return res
+      .type("html")
+      .send(
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reset your password</title></head><body><main><h1>Reset your password</h1><p>Choose a password of 8 to 128 characters containing a letter and a number.</p><form method="post" action="/api/auth/reset-password"><input type="hidden" name="token" value="${raw}"><label for="new-password">New password</label> <input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required> <button type="submit">Reset password</button></form></main></body></html>`,
+      );
   }
   async reset(dto: ResetPasswordDto) {
     if (process.env.ENABLE_EMAIL_BONUS !== "true")
@@ -509,6 +549,16 @@ export class AuthController {
     return this.auth.forgot(dto);
   }
   @Public()
+  @Get("reset-password")
+  @ApiOperation({
+    summary: "ACC-07 [Bonus] Open the single-use password reset form",
+  })
+  @ApiProduces("text/html")
+  @ApiQuery({ name: "token", required: true, type: String })
+  resetForm(@Req() req: Request, @Res() res: Response) {
+    return this.auth.resetForm(String(req.query.token || ""), res);
+  }
+  @Public()
   @Post("reset-password")
   @ApiOperation({ summary: "ACC-07 [Bonus] Consume a single-use reset token" })
   reset(@Body() dto: ResetPasswordDto) {
@@ -516,6 +566,7 @@ export class AuthController {
   }
   @Public()
   @Get("verify-email")
+  @ApiQuery({ name: "token", required: true, type: String })
   @ApiOperation({
     summary: "ACC-02 [Bonus] Verify email using a single-use link",
   })
